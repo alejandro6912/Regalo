@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#BFE2F4">
+<title>Para Valeria</title>
+<meta name="claude:search" content="Página interactiva de regalo navideño. Empieza con un libro que se abre al tocarlo y lleva a un cuarto de cabaña ilustrado donde se tocan objetos (ventana, estantería, parlante, marco de fotos) para completar actividades y encender una lámpara. Colores rosa pastel, celeste, negro y rojo. Parecido a un libro ilustrado interactivo o un cuarto de escape sencillo.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+
+<!-- CAJA DE REGALO: es lo primero que se ve; al tocarla se suelta el moño, se abre y aparece el libro (js/intro.js) -->
+<div class="intro" id="intro" role="button" tabindex="0" aria-label="Abrir la caja de regalo">
+  <canvas class="intro-lienzo" id="intro-lienzo" aria-hidden="true"></canvas>
+</div>
+
+<!-- La música vive aquí, fuera de las pantallas, para que no se corte al cambiar de una a otra. -->
+<audio id="musica" preload="auto"></audio>
+
+<div class="app" id="app">
+
+<!-- Botones fijos de arriba. El contador solo se ve en el cuarto; el "?" en el cuarto y en el juego; el ♪ siempre. -->
+<div class="hud" id="hud">
+  <span class="hud-izq">
+    <button id="btn-atras" class="btn-redondo btn-atras" type="button" hidden>←</button>
+    <span class="contador" id="contador" hidden></span>
+    <span class="pastilla-titulo" id="pastilla-titulo" hidden></span>
+  </span>
+  <span class="hud-der">
+    <button id="btn-ayuda" class="btn-redondo btn-ayuda" type="button" aria-pressed="false" hidden>?</button>
+    <button id="btn-inicio" class="btn-redondo btn-inicio" type="button" hidden>
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5M6 10v10h12V10"/></svg>
+    </button>
+    <button id="btn-ajustes" class="btn-redondo btn-ajustes" type="button" aria-label="Ajustes"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M10.3 3h3.4l.5 2.3 1.6.9 2.2-.7 1.7 3-1.7 1.6v1.8l1.7 1.6-1.7 3-2.2-.7-1.6.9-.5 2.3h-3.4l-.5-2.3-1.6-.9-2.2.7-1.7-3L6 11.9v-1.8L4.3 8.500l1.7-3 2.2.7 1.6-.9z"/></svg></button>
+  </span>
+</div>
+
+<main>
+
+  <!-- PANTALLA 01: PORTADA -->
+  <section id="pantalla-portada" class="pantalla pantalla--portada" aria-label="Portada">
+    <div class="portada-caja">
+      <img class="portada-img" src="img/portada.webp" alt="Libro cerrado sobre una mesa de roble con adornos navideños: Nuestra primera Navidad" draggable="false">
+      <button type="button" class="portada-libro" id="tapa" aria-label="Abrir el libro"></button>
+      <button type="button" class="portada-regalo" id="btn-regalo" aria-label="Volver a cerrar el regalo" title="Volver a cerrar el regalo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C9 7 7 6 7.5 4.500S11 3 12 7c1-4 4-4 4.500-2.500S15 7 12 7z"/></svg></button>
+      <button type="button" class="portada-tuerca" id="btn-ajustes-portada" aria-label="Ajustes"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M10.3 3h3.4l.5 2.3 1.6.9 2.2-.7 1.7 3-1.7 1.6v1.8l1.7 1.6-1.7 3-2.2-.7-1.6.9-.5 2.3h-3.4l-.5-2.3-1.6-.9-2.2.7-1.7-3L6 11.9v-1.8L4.3 8.500l1.7-3 2.2.7 1.6-.9z"/></svg></button>
+    </div>
+  </section>
+
+  <!-- PANTALLA 02: CUARTO DE LECTORA. Los objetos tocables se crean desde js/escena.js -->
+  <section id="pantalla-cuarto" class="pantalla pantalla--cuarto" aria-label="Cuarto de lectora" hidden>
+    <div class="cuarto" id="cuarto">
+      <img class="cuarto-img" id="cuarto-img" alt="" draggable="false">
+      <p class="frase-ayuda" id="frase-ayuda"></p>
+    </div>
+  </section>
+
+  <!-- PANTALLA 03: JUEGO DE PALABRAS (estantería). Lo llena js/juego.js con los datos de js/palabras.js -->
+  <!-- PANTALLA 04/05: HISTORIA CON DECISIONES (ventana) -->
+  <section id="pantalla-historia" class="pantalla pantalla--historia" aria-label="Historia con decisiones" hidden>
+    <div class="historia" id="historia">
+
+      <div class="vista" id="vista-hist-escena" hidden>
+        <div class="hist-progreso">
+          <b id="he-progreso-t"></b>
+          <ol class="hist-puntos" id="he-puntos" aria-hidden="true"></ol>
+        </div>
+        <div class="hist-ilus" id="he-ilus"></div>
+        <div class="hist-decisiones" id="he-decisiones" hidden>
+          <span id="he-decisiones-t"></span>
+          <ul id="he-decisiones-chips"></ul>
+        </div>
+        <div class="hist-tarjeta">
+          <h2 class="hist-titulo" id="he-titulo"></h2>
+          <p class="hist-texto" id="he-texto"></p>
+        </div>
+        <div class="hist-opciones" id="he-opciones"></div>
+      </div>
+
+      <div class="vista" id="vista-hist-final" hidden>
+        <div class="hist-progreso">
+          <b class="hist-etq-final" id="hf-etq"></b>
+          <span id="hf-de"></span>
+        </div>
+        <div class="hist-ilus" id="hf-ilus"></div>
+        <div class="hist-tarjeta">
+          <h2 class="hist-titulo" id="hf-titulo"></h2>
+          <p class="hist-texto" id="hf-texto"></p>
+        </div>
+        <p class="hist-desbloqueo" id="hf-desbloqueo"></p>
+        <div class="hist-vistos">
+          <b id="hf-vistos-t"></b>
+          <ul id="hf-vistos"></ul>
+        </div>
+        <p class="hist-todos" id="hf-todos" hidden></p>
+        <button type="button" class="boton boton--rojo boton--grande" id="hf-volver"></button>
+        <button type="button" class="boton boton--grande" id="hf-otro"></button>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="pantalla-juego" class="pantalla pantalla--juego" aria-label="Juego: adivina la palabra" hidden>
+    <div class="juego" id="juego">
+
+      <!-- Vista: jugando -->
+      <div class="vista" id="vista-juego" hidden>
+        <div class="panel">
+          <div class="fila-estado">
+            <b id="j-nivel"></b>
+            <span class="vidas-caja"><b id="j-vidas-t"></b><span class="vidas" id="j-vidas" role="img"></span></span>
+          </div>
+          <ol class="puntos" id="j-puntos"></ol>
+          <p class="nota-recarga" id="j-nota"></p>
+        </div>
+        <div class="tarjeta-pista">
+          <span class="signo-pista" aria-hidden="true">?</span>
+          <p><span class="etq-pista" id="j-pista-etq"></span><span id="j-pista"></span></p>
+        </div>
+        <h2 class="pregunta" id="j-pregunta"></h2>
+        <div class="opciones" id="j-opciones"></div>
+        <div class="panel bandeja">
+          <b id="j-bandeja-t"></b>
+          <ul class="bandeja-lista" id="j-bandeja"></ul>
+        </div>
+        <p class="solo-lectores" id="j-anuncio" role="status" aria-live="assertive"></p>
+      </div>
+
+      <!-- Vista: se acabaron las vidas -->
+      <div class="vista" id="vista-perdido" hidden>
+        <div class="panel panel--centro">
+          <h1 id="pd-titulo"></h1>
+          <p class="gris" id="pd-donde"></p>
+          <p id="pd-mensaje"></p>
+        </div>
+        <div class="panel">
+          <b id="pd-orden-t"></b>
+          <ol class="fichas" id="pd-fichas"></ol>
+          <p class="gris" id="pd-orden-nota"></p>
+        </div>
+        <button type="button" class="boton boton--rojo boton--grande" id="pd-boton"></button>
+      </div>
+
+      <!-- Vista: intro del nivel secreto -->
+      <div class="vista" id="vista-secreto" hidden>
+        <div class="panel panel--centro panel--secreto">
+          <p class="estrella" aria-hidden="true">✦</p>
+          <h1 id="sc-titulo"></h1>
+          <p id="sc-texto"></p>
+        </div>
+        <button type="button" class="boton boton--rojo boton--grande" id="sc-boton"></button>
+      </div>
+
+      <!-- Vista: frase final -->
+      <div class="vista" id="vista-final" hidden>
+        <div class="panel">
+          <div class="fila-estado"><b id="fn-titulo"></b></div>
+          <ol class="puntos" id="fn-puntos"></ol>
+        </div>
+        <div class="panel panel--frase">
+          <p class="frase" id="fn-frase"></p>
+        </div>
+        <p class="nota-final" id="fn-nota"></p>
+        <button type="button" class="boton boton--rojo boton--grande" id="fn-volver"></button>
+        <button type="button" class="boton boton--grande" id="fn-otra"></button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- PANTALLA DE PRUEBA: se usa para los objetos mientras no existan sus pantallas reales -->
+  <section id="pantalla-prueba" class="pantalla" aria-label="Pantalla de prueba" hidden>
+    <div class="tarjeta">
+      <p class="tarjeta-num" id="p-num"></p>
+      <h1 id="p-titulo"></h1>
+      <p id="p-texto"></p>
+      <p class="tarjeta-aviso" id="p-aviso"></p>
+      <button type="button" class="boton boton--rojo" id="p-completar"></button>
+      <button type="button" class="boton" id="p-volver"></button>
+      <button type="button" class="enlace" id="p-reiniciar"></button>
+    </div>
+  </section>
+
+  <!-- PANTALLA 06: NUESTROS RECUERDOS (marco) -->
+  <section id="pantalla-fotos" class="pantalla pantalla--fase" aria-label="Nuestros recuerdos" hidden>
+    <div class="fase-tarjeta">
+      <p class="fase-titulo" id="fotos-contador">Nuestros recuerdos</p>
+      <div class="fotos-grid" id="fotos-grid"></div>
+      <button type="button" class="boton" id="fotos-volver">Volver al cuarto</button>
+    </div>
+  </section>
+
+  <!-- PANTALLA 07: UNA CANCIÓN PARA TI (parlante) -->
+  <section id="pantalla-cancion" class="pantalla pantalla--fase" aria-label="Una canción para ti" hidden>
+    <div class="fase-tarjeta">
+      <p class="fase-titulo">El parlante</p>
+      <svg class="parlante-dibujo" id="parlante-dibujo" viewBox="0 0 300 150" aria-hidden="true">
+        <rect x="6" y="6" width="288" height="138" rx="30" fill="#26262c" stroke="#4a2c14" stroke-width="5"/>
+        <circle cx="86" cy="75" r="42" fill="#3b3b44" stroke="#F7C6D9" stroke-width="4"/><circle cx="86" cy="75" r="16" fill="#17171C"/>
+        <circle cx="214" cy="75" r="42" fill="#3b3b44" stroke="#F7C6D9" stroke-width="4"/><circle cx="214" cy="75" r="16" fill="#17171C"/>
+        <g fill="#F7C6D9"><rect class="b b1" x="132" y="50" width="8" height="50" rx="3"/><rect class="b b2" x="146" y="50" width="8" height="50" rx="3"/><rect class="b b3" x="160" y="50" width="8" height="50" rx="3"/></g>
+      </svg>
+      <p class="cancion-titulo" id="cancion-titulo"></p>
+      <div class="cancion-pista"><div class="cancion-barra" id="cancion-barra"></div></div>
+      <button type="button" class="boton boton--rojo" id="cancion-play">▶  Reproducir</button>
+      <div class="cancion-lineas" id="cancion-lineas" aria-live="polite"></div>
+      <button type="button" class="boton" id="cancion-volver">Volver al cuarto</button>
+    </div>
+  </section>
+
+</main>
+
+<div class="apertura" id="apertura" aria-hidden="true">
+  <div class="ap-caja">
+    <div class="ap-zoom">
+      <img class="ap-fondo" src="img/fondo-libro.webp" alt="" draggable="false">
+      <div class="ap-cam">
+        <div class="l3d-ent"><div class="l3d">
+          <img class="l3d-base" src="img/pagina-derecha.webp" alt="" draggable="false">
+          <div class="pieza hoja hoja-1"><div class="cara f"></div><div class="cara d"></div></div>
+          <div class="pieza hoja hoja-2"><div class="cara f"></div><div class="cara d"></div></div>
+          <div class="pieza hoja hoja-3"><div class="cara f"></div><div class="cara d"></div></div>
+          <div class="pieza hoja hoja-4"><div class="cara f"></div><div class="cara d"></div></div>
+          <div class="pieza hoja hoja-5"><div class="cara f"></div><div class="cara d"></div></div>
+          <div class="pieza hoja hoja-6"><div class="cara f"></div><div class="cara d"></div></div>
+          <div class="pieza cubierta"><div class="cara f"></div><div class="cara d"></div></div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- Ventanas emergentes del juego -->
+<div class="modal" id="modal-ayuda" hidden role="dialog" aria-modal="true" aria-labelledby="ay-titulo">
+  <div class="modal-tarjeta">
+    <h2 id="ay-titulo"></h2>
+    <ul class="ayuda-lista" id="ay-lista"></ul>
+    <button type="button" class="boton boton--rojo boton--grande" id="ay-cerrar"></button>
+  </div>
+</div>
+<div class="modal" id="modal-aviso" hidden role="dialog" aria-modal="true" aria-labelledby="av-titulo" aria-describedby="av-texto">
+  <div class="modal-tarjeta">
+    <p class="estrella" aria-hidden="true">✦</p>
+    <h2 id="av-titulo"></h2>
+    <p id="av-texto"></p>
+    <button type="button" class="boton boton--rojo boton--grande" id="av-si"></button>
+    <button type="button" class="boton boton--grande" id="av-no"></button>
+  </div>
+</div>
+
+<!-- Código secreto y ventana de pruebas -->
+<div class="modal" id="modal-codigo" hidden role="dialog" aria-modal="true" aria-labelledby="cod-titulo">
+  <form class="modal-tarjeta" id="form-codigo" autocomplete="off">
+    <h2 id="cod-titulo"></h2>
+    <p id="cod-texto"></p>
+    <input type="text" id="cod-campo" class="campo-codigo" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Código">
+    <p class="cod-msg" id="cod-msg" role="alert"></p>
+    <button type="submit" class="boton boton--rojo boton--grande" id="cod-entrar"></button>
+    <button type="button" class="boton boton--grande" id="cod-salir-modo" hidden></button>
+    <button type="button" class="boton boton--grande" id="cod-cancelar"></button>
+  </form>
+</div>
+<div class="modal" id="modal-reloj" hidden role="dialog" aria-modal="true" aria-labelledby="reloj-titulo">
+  <div class="modal-tarjeta">
+    <h2 id="reloj-titulo"></h2>
+    <p id="reloj-texto"></p>
+    <p class="reloj-estado" id="reloj-estado" aria-live="polite"></p>
+    <button type="button" class="boton boton--rojo" id="reloj-adelantar"></button>
+    <button type="button" class="boton" id="reloj-devolver"></button>
+    <button type="button" class="enlace" id="reloj-cerrar"></button>
+  </div>
+</div>
+<div class="modal" id="modal-foto" hidden role="dialog" aria-modal="true" aria-label="Foto">
+  <div class="modal-tarjeta modal-foto">
+    <div class="visor-foto" id="visor-foto"></div>
+    <p class="visor-mensaje" id="visor-mensaje"></p>
+    <p class="gris" id="visor-pos"></p>
+    <div class="visor-nav"><button type="button" class="boton" id="visor-ant" aria-label="Anterior">◀</button><button type="button" class="boton" id="visor-sig" aria-label="Siguiente">▶</button></div>
+    <button type="button" class="boton boton--rojo" id="visor-cerrar">Cerrar</button>
+  </div>
+</div>
+<div class="modal" id="modal-personaje" hidden role="dialog" aria-modal="true" aria-label="Personaje">
+  <div class="modal-tarjeta modal-personaje">
+    <img id="pj-ven-img" alt="" draggable="false">
+    <p class="pj-ven-nombre" id="pj-ven-nombre"></p>
+    <button type="button" class="boton boton--rojo" id="pj-ven-cerrar">Cerrar</button>
+  </div>
+</div>
+<div class="modal" id="modal-nota" hidden role="dialog" aria-modal="true" aria-label="Nota">
+  <div class="modal-tarjeta modal-nota">
+    <div class="nota-grande">
+      <img src="img/nota.webp" alt="" draggable="false">
+      <svg class="nota-pino" viewBox="30 40 440 540" aria-hidden="true">
+        <path class="pino-cuerpo" d="M248 52 L405 245 L328 245 L430 365 L340 365 L452 488 L42 488 L150 365 L62 365 L165 245 L88 245 Z"/>
+        <path class="pino-puntos" d="M248 52 L405 245 L328 245 L430 365 L340 365 L452 488 L42 488 L150 365 L62 365 L165 245 L88 245 Z" transform="translate(248 330) scale(.8) translate(-248 -330)"/>
+        <rect class="pino-tronco" x="205" y="488" width="86" height="80" rx="8"/>
+      </svg>
+      <div class="nota-fichas" aria-label="Orden: 1, 3, 2, 4">
+        <span class="nota-ficha">1</span><i>›</i><span class="nota-ficha">3</span><i>›</i><span class="nota-ficha">2</span><i>›</i><span class="nota-ficha">4</span>
+      </div>
+    </div>
+    <button type="button" class="boton boton--rojo" id="nota-cerrar">Cerrar</button>
+  </div>
+</div>
+<div class="modal" id="modal-retrato" hidden role="dialog" aria-modal="true" aria-label="Retrato">
+  <div class="modal-tarjeta modal-retrato">
+    <img id="retrato-img" alt="Retrato en el marco" draggable="false">
+    <button type="button" class="boton boton--rojo" id="retrato-cerrar">Cerrar</button>
+  </div>
+</div>
+<div class="aviso-guardar" id="aviso-guardar" hidden role="status">Cualquier progreso no guardado se perderá.<br><button type="button" id="aviso-guardar-ok">Entendido</button></div>
+<div class="postal" id="postal" hidden role="dialog" aria-modal="true" aria-label="Postal">
+  <video id="postal-video" src="video/postal.mp4" preload="metadata" playsinline></video>
+  <button type="button" class="postal-cerrar" id="postal-cerrar" aria-label="Cerrar">×</button>
+</div>
+<div class="modal" id="modal-ajustes" hidden role="dialog" aria-modal="true" aria-label="Ajustes">
+  <div class="modal-tarjeta">
+    <div data-vista="menu"><h2>Ajustes</h2><button type="button" class="boton boton--grande" id="aj-sonido">Sonido</button><button type="button" class="boton boton--grande" id="btn-secreto">Código secreto</button><button type="button" class="boton boton--grande" id="aj-guardar">Guardar progreso</button><button type="button" class="boton boton--grande" id="aj-nuevo">Empezar de nuevo</button><button type="button" class="boton boton--grande" id="aj-cerrar">Cerrar</button></div>
+    <div data-vista="sonido" hidden><h2>Sonido</h2><p id="aj-cancion"></p><div class="aj-fila"><button type="button" class="aj-ctl" id="aj-pausa"></button><button type="button" class="aj-ctl" id="aj-sig" aria-label="Pasar canción">⏭︎</button><button type="button" class="aj-ctl" id="aj-mudo"></button></div><input type="range" id="aj-volumen" class="aj-volumen" min="0" max="100" aria-label="Volumen"><p id="aj-pct"></p><button type="button" class="boton boton--grande" id="aj-volver">Volver</button></div>
+    <div data-vista="guardado" hidden><h2>Guardar progreso</h2><p id="aj-guardado-msg">Tu progreso quedó guardado en este dispositivo.</p><button type="button" class="boton boton--grande" id="aj-ok">Aceptar</button></div>
+    <div data-vista="nuevo" hidden><h2>Empezar de nuevo</h2><p>Se borrará todo tu avance. ¿Quieres empezar de nuevo?</p><button type="button" class="boton boton--grande boton--rojo aj-si" id="aj-si">Sí, empezar de nuevo</button><button type="button" class="boton boton--grande" id="aj-no">No, volver</button></div>
+  </div>
+</div>
+<div class="modal" id="modal-fase" hidden role="dialog" aria-modal="true" aria-labelledby="fase-titulo">
+  <div class="modal-tarjeta">
+    <p class="tarjeta-num" id="fase-num"></p>
+    <h2 id="fase-titulo"></h2>
+    <p id="fase-texto"></p>
+    <button type="button" class="boton boton--rojo" id="fase-iniciar"></button>
+    <button type="button" class="boton" id="fase-completar"></button>
+    <button type="button" class="boton" id="fase-reiniciar"></button>
+    <button type="button" class="enlace" id="fase-cancelar"></button>
+  </div>
+</div>
+<div class="modal" id="modal-pruebas" hidden role="dialog" aria-modal="true" aria-labelledby="pp-titulo">
+  <div class="modal-tarjeta">
+    <p class="tarjeta-num" id="pp-num"></p>
+    <h2 id="pp-titulo"></h2>
+    <p class="tarjeta-aviso" id="pp-aviso"></p>
+    <button type="button" class="boton boton--rojo" id="pp-completar"></button>
+    <button type="button" class="boton" id="pp-volver"></button>
+    <button type="button" class="boton" id="pp-inicio"></button>
+    <button type="button" class="enlace" id="pp-reiniciar"></button>
+    <button type="button" class="enlace" id="pp-cerrar"></button>
+  </div>
+</div>
+<button type="button" class="btn-pruebas" id="btn-pruebas" hidden></button>
+
+<!-- Cuadro de diálogo de los personajes (estilo novela visual) -->
+<div class="dialogo-capa" id="dialogo-capa" hidden>
+  <div class="menu-pj" id="menu-pj" hidden role="dialog" aria-modal="true" aria-labelledby="menu-pj-nombre">
+    <p class="menu-pj__nombre" id="menu-pj-nombre"></p>
+    <div class="menu-pj__botones">
+      <button type="button" class="boton boton--rojo" id="menu-pj-hablar"></button>
+      <button type="button" class="boton boton--rojo" id="menu-pj-conversar" hidden>Conversar</button>
+    </div>
+    <button type="button" class="menu-pj__cerrar" id="menu-pj-cerrar"></button>
+  </div>
+  <div class="dialogo" id="dialogo" hidden role="dialog" aria-modal="true" aria-labelledby="dialogo-nombre">
+    <p class="dialogo__nombre" id="dialogo-nombre"></p>
+    <p class="dialogo__texto" id="dialogo-texto" aria-live="polite"></p>
+    <span class="dialogo__sig" id="dialogo-sig" aria-hidden="true">▼</span>
+  </div>
+</div>
+
+<div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
+</div>
+
+<script src="js/guardado.js"></script>
+<script src="js/textos.js"></script>
+<script src="js/escena.js"></script>
+<script src="js/palabras.js"></script>
+<script src="js/juego.js"></script>
+<script src="js/historia-datos.js"></script>
+<script src="js/historia.js"></script>
+<script src="js/dialogos.js"></script>
+<script src="js/mantener.js"></script>
+<script src="js/personajes.js"></script>
+<script src="js/fases.js"></script>
+<script src="js/app.js"></script>
+<script src="js/bosque.js"></script>
+<script src="js/intro.js"></script>
+</body>
+</html>

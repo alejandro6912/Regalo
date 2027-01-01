@@ -1,0 +1,6 @@
+Música de fondo (suena al tocar el libro, en este orden y en bucle):
+  1. 01-carol-of-the-bells.mp3
+  2. 02-snowman.mp3
+  3. 03-all-i-want-for-christmas.mp3
+Para cambiar el orden o las canciones: edita la lista LISTA_MUSICA en js/app.js.
+(Cada canción pesa menos de 4 MB para que cargue rápido en el celular.)
